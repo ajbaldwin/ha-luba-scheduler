@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — First stable release
+The first stable release. Everything below is new since the 0.1.0 preview.
+- **The scheduler engine runs the whole mowing day**: it schedules the day's zone group, prompts on your phone (Start / Delay / Skip) or starts by itself when auto-start is on, checks that the mower really started, follows it to completion, then logs the mow to your calendar and counts the group's cut.
+- **Weather and safety are built in**: weather aborts and resumes, a dusk hard stop, restart recovery, a gate check before every start, and a refusal to start if Mammotion's start command has changed.
+- **It installs in shadow mode**, where it makes and logs every decision but commands nothing, and you switch to active mode in Options → Mode once your existing automations are off.
+- **Cutover and rollback actions**: `luba.import_yaml_state` brings in your existing helpers' state, and `luba.export_yaml_state` hands it back if you roll back.
+- **Quiet out of season**: while your mowing season switch is off, the daily schedule, the weekly settings rotation, the 15-minute readiness check and the weather abort all stand down; a season switch that reads unavailable keeps them running.
+- **Works with current Home Assistant and Mammotion releases**, with no false "start command changed" repair issues.
+- **Fixed: a restart after sunset no longer schedules the day at night.**
+- **Fixed: zones whose names start with "Area" now appear in the zone picker.**
+
+## 0.2.0-beta.9 — Quiet out of season
+
 ## 0.2.0-beta.9 — Quiet out of season
 - **Changed: the weather abort no longer docks the mower or notifies while your mowing season switch is off**, so a run you start by hand out of season gets no weather abort, and a season switch that reads unavailable keeps the abort on.
 - **Changed: the 15-minute readiness check no longer runs, or wakes the mower, while your mowing season switch is off**, and readiness still turns off the moment you switch the season off.
