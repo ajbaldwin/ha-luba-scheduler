@@ -248,6 +248,33 @@ async def test_readiness_tick_stands_down_out_of_season(hass, freezer):
     assert "evaluate_readiness" in handled
 
 
+async def test_scheduler_time_stands_down_out_of_season(hass, freezer):
+    _world, entry = await build(hass, freezer)                           # Tuesday 08:40
+    handled = entry.runtime_data.dispatcher.handled
+    hass.states.async_set("input_boolean.season", "off")
+    await settle(hass, entry, freezer)
+    handled.clear()
+    await tick(hass, entry, freezer, later(minutes=5))                   # 08:45, out of season
+    assert "schedule_day" not in handled and "conditions_recovered" not in handled
+    hass.states.async_set("input_boolean.season", "unavailable")          # only "off" stands down
+    await tick(hass, entry, freezer, later(hours=24))
+    assert "schedule_day" in handled and "conditions_recovered" in handled
+
+
+async def test_monday_rotation_stands_down_out_of_season(hass, freezer):
+    _world, entry = await build(hass, freezer, at=local(2026, 9, 28, 0, 59))   # Monday
+    co = entry.runtime_data
+    hass.states.async_set("input_boolean.season", "off")
+    await settle(hass, entry, freezer)
+    co.dispatcher.handled.clear()
+    angle = co.angle_1
+    await tick(hass, entry, freezer, later(minutes=1))                   # 01:00, out of season
+    assert "rotate_settings" not in co.dispatcher.handled and co.angle_1 == angle
+    hass.states.async_set("input_boolean.season", "unavailable")          # only "off" stands down
+    await tick(hass, entry, freezer, later(hours=24 * 7))
+    assert "rotate_settings" in co.dispatcher.handled
+
+
 async def test_every_intent_has_a_handler(hass, freezer):
     _world, entry = await build(hass, freezer)
     orchestrator = entry.runtime_data.orchestrator

@@ -99,22 +99,30 @@ class Listeners:
         self._started_at = dt_util.utcnow()
         self._dispatch("reboot_recover")                              # #7
 
+    def _out_of_season(self) -> bool:
+        """Out of season the mower is put away, so the daily and weekly time triggers
+        stand down. Only an explicit "off" counts: an unreadable switch keeps them."""
+        return self.co.readings().season_on is False
+
     @callback
     def _on_scheduler_time(self, _now: datetime) -> None:
+        if self._out_of_season():
+            return
         self._dispatch("schedule_day")                                # #1
         self._dispatch("conditions_recovered", trigger_source="floor")  # #8 floor tick
 
     @callback
     def _on_rotation_time(self, now: datetime) -> None:
+        if self._out_of_season():
+            return
         if dt_util.as_local(now).weekday() == 0:                     # #2, Mondays
             self._dispatch("rotate_settings")
 
     @callback
     def _on_readiness_tick(self, _now: datetime) -> None:
-        # Out of season the mower is put away. Readiness still turns off with the
-        # season switch (the coordinator recomputes on it); only the tick and its
-        # wake-the-mower refresh stand down. An unreadable switch keeps ticking.
-        if self.co.readings().season_on is False:
+        # Readiness still turns off with the season switch (the coordinator
+        # recomputes on it); only the tick and its wake-the-mower refresh stand down.
+        if self._out_of_season():
             return
         self._dispatch("evaluate_readiness")                          # #6
 
